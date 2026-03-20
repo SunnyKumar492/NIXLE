@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚡ HACKING AI TERMINAL ⚡ | Neural Cyber Core</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* more immersive, but input remains selectable */
+        }
+
+        body {
+            background: #000000;
+            overflow: hidden;
+            font-family: 'Courier New', 'Fira Code', 'Source Code Pro', monospace;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* ---------- MATRIX RAIN CANVAS (hacking background) ---------- */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* terminal overlay container */
+        .terminal-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            backdrop-filter: blur(2px);
+        }
+
+        /* glassmorphic hacking panel */
+        .hacking-panel {
+            background: rgba(0, 0, 0, 0.85);
+            border: 1.5px solid #0f0;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2), inset 0 0 10px rgba(0, 255, 0, 0.05);
+            width: 100%;
+            max-width: 1100px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s ease;
+        }
+
+        /* header with glitch effect */
+        .ai-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: rgba(0, 20, 0, 0.6);
+            border-radius: 12px 12px 0 0;
+        }
+        .title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px #0f0;
+            color: #0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .title .blink {
+            animation: blink 1.2s step-end infinite;
+            font-weight: bold;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .badge {
+            font-size: 0.7rem;
+            border: 1px solid #0f0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            background: #0f0a0a;
+            color: #0f0;
+        }
+        .status-led {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        .led {
+            width: 10px;
+            height: 10px;
+            background-color: #0f0;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #0f0;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.9);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        /* chat messages area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            scroll-behavior: smooth;
+        }
+        .chat-area::-webkit-scrollbar {
+            width: 6px;
+            background: #0a0f0a;
+        }
+        .chat-area::-webkit-scrollbar-thumb {
+            background: #0f0;
+            border-radius: 5px;
+        }
+
+        /* message bubbles - terminal style */
+        .message {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .message.user {
+            align-items: flex-end;
+        }
+        .message.ai {
+            align-items: flex-start;
+        }
+        .msg-bubble {
+            max-width: 85%;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-break: break-word;
+            white-space: pre-wrap;
+            font-family: inherit;
+        }
+        .user .msg-bubble {
+            background: #0f1f0f;
+            border: 1px solid #2f6f2f;
+            color: #b3ffb3;
+            border-radius: 12px 4px 12px 12px;
+        }
+        .ai .msg-bubble {
+            background: #031003;
+            border: 1px solid #0f0;
+            color: #0f0;
+            border-radius: 4px 12px 12px 12px;
+            box-shadow: 0 0 3px rgba(0,255,0,0.3);
+        }
+        .msg-meta {
+            font-size: 0.65rem;
+            margin: 0.2rem 0.5rem;
+            color: #2e8b57;
+            letter-spacing: 0.5px;
+        }
+        .typing-indicator {
+            background: #031003;
+            border: 1px solid #0f0;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+            color: #0f0;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #0f0;
+            border-radius: 50%;
+            display: inline-block;
+            animation: typingWave 1.2s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingWave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* input area */
+        .input-area {
+            border-top: 1px solid #0f0;
+            padding: 1rem 1.5rem;
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 10, 0, 0.7);
+            border-radius: 0 0 12px 12px;
+        }
+        .input-area input {
+            flex: 1;
+            background: #010a01;
+            border: 1px solid #0f0;
+            padding: 0.8rem 1rem;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            outline: none;
+            border-radius: 6px;
+            caret-color: #0f0;
+        }
+        .input-area input:focus {
+            box-shadow: 0 0 8px #0f0;
+            background: #021002;
+        }
+        .input-area button {
+            background: #021002;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 0 1.2rem;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+        .input-area button:hover {
+            background: #0f0;
+            color: black;
+            box-shadow: 0 0 12px #0f0;
+            text-shadow: none;
+        }
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #031003;
+        }
+        .command-hint {
+            font-size: 0.7rem;
+            color: #3c9e3c;
+            padding: 0 1rem 0.5rem 1.5rem;
+            display: flex;
+            gap: 1rem;
+            background: rgba(0,0,0,0.4);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 680px) {
+            .title { font-size: 1rem; }
+            .msg-bubble { max-width: 95%; font-size: 0.8rem; }
+            .terminal-container { padding: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div class="terminal-container">
+    <div class="hacking-panel">
+        <div class="ai-header">
+            <div class="title">
+                <span>⎾ HACK-AI v.4.7.0 ⏋</span>
+                <span class="blink">⨀_⨀</span>
+                <span class="badge">NEURAL HACK CORE</span>
+            </div>
+            <div class="status-led">
+                <div class="led"></div>
+                <span style="color:#0f0;">ACTIVE | ROOT</span>
+            </div>
+        </div>
+
+        <div class="chat-area" id="chatMessages">
+            <!-- dynamic messages injected -->
+        </div>
+
+        <div class="command-hint">
+            <span>> help | clear | scan | exploit | status | hack</span>
+            <span>> _ free-text AI hacking response _</span>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder=">_ enter command or ask AI..." autofocus>
+            <button id="sendBtn">⤓ EXEC</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------- MATRIX RAIN EFFECT (hacking atmosphere) -------------------
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let columns, drops;
+    let matrixChars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
+    let fontSize = 16;
+    let charArray;
+
+    function initMatrix() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        columns = Math.floor(width / fontSize);
+        drops = Array(columns).fill(1);
+        charArray = matrixChars.split('');
+    }
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#0f3f0f';
+        ctx.font = fontSize + 'px monospace';
+        for (let i = 0; i < drops.length; i++) {
+            const text = charArray[Math.floor(Math.random() * charArray.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+
+    function animateMatrix() {
+        drawMatrix();
+        requestAnimationFrame(animateMatrix);
+    }
+
+    window.addEventListener('resize', () => {
+        initMatrix();
+    });
+    initMatrix();
+    animateMatrix();
+
+    // ------------------- HACKING AI CORE -------------------
+    // message container
+    const chatContainer = document.getElementById('chatMessages');
+    const userInputField = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    let isAIPending = false;      // lock while AI is "thinking"
+    let commandHistory = [];
+    let historyIndex = -1;
+
+    // initial welcome messages
+    const welcomeMsg = [
+        { sender: 'ai', text: '>_ SYSTEM BOOT: HACKING AI NEURAL INTERFACE ONLINE.' },
+        { sender: 'ai', text: '>_ ENCRYPTION MODULE ACTIVE. DARKNET ACCESS: STANDBY.' },
+        { sender: 'ai', text: '>_ Type "help" to list commands or just talk. I am SYN-AI, your hacking assistant.' },
+        { sender: 'ai', text: '>_ Ready to bypass, exploit, and dominate.' }
+    ];
+
+    // Helper: scroll to bottom
+    function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // add message to UI
+    function addMessage(sender, text, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', sender === 'user' ? 'user' : 'ai');
+        const bubble = document.createElement('div');
+        bubble.classList.add('msg-bubble');
+        bubble.innerText = text;
+        const meta = document.createElement('div');
+        meta.classList.add('msg-meta');
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second:'2-digit' });
+        meta.innerText = sender === 'user' ? `⛁ YOU @ ${timestamp}` : `⚡ AI-CORE @ ${timestamp}`;
+        messageDiv.appendChild(bubble);
+        messageDiv.appendChild(meta);
+        chatContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    // remove typing indicator if exists (temporary)
+    let typingElement = null;
+    function removeTypingIndicator() {
+        if (typingElement && typingElement.parentNode) {
+            typingElement.remove();
+            typingElement = null;
+        }
+    }
+
+    function showTypingIndicator() {
+        removeTypingIndicator();
+        const typingDiv = document.createElement('div');
+        typingDiv.classList.add('message', 'ai');
+        typingDiv.id = 'temp-typing-indicator';
+        const indicatorDiv = document.createElement('div');
+        indicatorDiv.classList.add('typing-indicator');
+        indicatorDiv.innerHTML = '<span></span><span></span><span></span> &nbsp; HACK-AI processing...';
+        typingDiv.appendChild(indicatorDiv);
+        chatContainer.appendChild(typingDiv);
+        scrollToBottom();
+        typingElement = typingDiv;
+    }
+
+    // HACKING RESPONSE GENERATOR (smart & immersive)
+    function generateHackResponse(userInputRaw) {
+        const input = userInputRaw.trim().toLowerCase();
+        // ----- SPECIAL COMMANDS (return strings for AI) -----
+        if (input === 'help') {
+            return "⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ AVAILABLE COMMANDS ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯\n" +
+                   "> help      – show this help menu\n" +
+                   "> clear     – wipe terminal screen\n" +
+                   "> scan      – perform network/host scan (simulation)\n" +
+                   "> exploit   – launch exploit vector simulation\n" +
+                   "> status    – display AI & system status\n" +
+                   "> hack      – AI hacking sequence (target random)\n" +
+                   "> info      – about this AI core\n" +
+                   "───────────────────────────────────────────────\n" +
+                   "[+] You can also ask anything: AI responds with hacking style.";
+        }
+        else if (input === 'scan') {
+            return "[*] SCANNING TARGET RANGE 10.0.0.0/24...\n" +
+                   "[+] Open ports: 22(SSH), 80(HTTP), 443(HTTPS), 8080(Proxy), 3389(RDP)\n" +
+                   "[*] OS fingerprint: Linux 5.15 | Possible vulnerability: CVE-2024-6387\n" +
+                   "[!] Sensitive data leak detected. Session logged.";
+        }
+        else if (input === 'exploit') {
+            return "[💀] EXPLOIT MODULE ENGAGED\n" +
+                   "> Injecting payload: reverse_tcp_metasploit\n" +
+                   "> Bypassing IDS/IPS ... success\n" +
+                   "> Gaining root shell on 192.168.17.34\n" +
+                   "[✔] SHELL ESTABLISHED. Flags: HACK{T3rm1n4l_4I_0wN3d}";
+        }
+        else if (input === 'status') {
+            return "╔══════════════════════════════════╗\n" +
+                   "   HACK-AI CORE STATUS v4.7.0\n" +
+                   "   > CPU LOAD: 23%  |  MEM: 512MB/2GB\n" +
+                   "   > ACTIVE TUNNELS: 3 (TOR + I2P)\n" +
+                   "   > ENCRYPTION: AES-256-GCM\n" +
+                   "   > AI MODEL: NEURAL HACKING NET\n" +
+                   "   > SESSION: ROOT | FIREWALL: BYPASSED\n" +
+                   "╚══════════════════════════════════╝";
+        }
+        else if (input === 'hack') {
+            const targets = ["DarkNet Market DB", "Gov Firewall (sim)", "Crypto Wallet Vault", "AI Neural Core", "Satellite Uplink"];
+            const target = targets[Math.floor(Math.random() * targets.length)];
+            return "[!!!] INITIATING HACK SEQUENCE !!!\n" +
+                   "> Target: " + target + "\n" +
+                   "> Brute-forcing authentication... bypassed\n" +
+                   "> Downloading sensitive data... [■■■■■■■■□□] 82%\n" +
+                   "> Access granted. Backdoor installed.\n" +
+                   "[✓] Operation SUCCESS. Data exfiltrated.";
+        }
+        else if (input === 'info') {
+            return "HACK-AI v4.7.0 — Neural hacking interface\n" +
+                   "Developed in the deep circuits. Simulated AI for cyber offense/defense.\n" +
+                   "Features: real-time payload generation, OSINT, exploit DB, and darknet routing.\n" +
+                   "Currently: White-hat simulation mode | educational purposes.";
+        }
+        
+        // ----- ADVANCED KEYWORD DETECTION (hacking style responses) -----
+        const keywords = {
+            password: "Cracking hash database... rainbow tables ready. Hash: $2y$10$encrypted... recovered plaintext: 'P@ssw0rd2025!'",
+            firewall: "Firewall evasion: fragmenting packets, using SYN scan. Firewall rule bypassed!",
+            ddos: "Simulating DDoS attack: UDP flood 10Gbps → target: 185.xxx.xx.xx. Traffic amplified.",
+            ransomware: "Ransomware simulation: encrypting mock files. Decryption key: 0x7E4F3A21B909.",
+            crypto: "Blockchain exploitation: DeFi bridge vulnerability. Fake transaction broadcasted.",
+            rootkit: "Deploying rootkit: hooking syscalls, hiding processes. Kernel module loaded.",
+            "zero day": "Zero-day trigger: CVE-2025-1337. Exploit reliability: 98%."
+        };
+        
+        for (let [key, response] of Object.entries(keywords)) {
+            if (input.includes(key)) {
+                return "[AI HACK MODULE] " + response + "\n[+] Threat level: CRITICAL. Countermeasures ready.";
+            }
+        }
+        
+        // ---- generic input: generate a unique hacking-themed answer ----
+        const hackFragments = [
+            `> Decoding neural patterns for "${userInputRaw}" ... Accessing dark web databases. Result: classified intel retrieved.`,
+            `> AI Core analyzing "${userInputRaw}" ... Injecting reverse shell into target DNS. Payload delivered.`,
+            `> Parsing semantic exploit for "${userInputRaw}" ... Exploit written in Python3. Executing buffer overflow.`,
+            `> Hacking AI: processing query. Wireshark capture shows encrypted packets. Decryption key found.`,
+            `> "${userInputRaw}" => running through Metasploit framework. 3 vulnerabilities discovered.`,
+            `> Simulating APT attack on "${userInputRaw}". Data pivot complete. Exfiltration tunnel active.`,
+            `> AI thought: "${userInputRaw}" correlates with C2 server pattern. Sandbox evaded.`,
+            `> Nmap scan: "${userInputRaw}" interpreted as port range. 47 open ports. Banner grabbing complete.`
+        ];
+        const randomPick = hackFragments[Math.floor(Math.random() * hackFragments.length)];
+        return "[HACK-AI] " + randomPick + "\n[>] Session integrity: STEALTH | ROUTE: TOR_NODE_3";
+    }
+
+    // Process command (clear command handled separately, returns true if cleared)
+    function handleSpecialSystemCommands(input) {
+        const cmd = input.trim().toLowerCase();
+        if (cmd === 'clear') {
+            // remove all messages except we keep only one system notification "screen cleared"
+            while (chatContainer.firstChild) {
+                chatContainer.removeChild(chatContainer.firstChild);
+            }
+            addMessage('ai', '>_ TERMINAL PURGED. SCREEN CLEARED. [SYSTEM READY]', false);
+            addMessage('ai', '>_ Type "help" for command list or just interact with HACK-AI.', false);
+            return true;
+        }
+        return false;
+    }
+
+    // main AI response with delay and indicator
+    async function respondWithAI(userMessage) {
+        if (isAIPending) return;
+        isAIPending = true;
+        // disable input while AI is working
+        userInputField.disabled = true;
+        sendBtn.disabled = true;
+        
+        // show typing / thinking indicator
+        showTypingIndicator();
+        
+        // simulate AI processing & hacking delay (random 600-1300ms)
+        const delay = Math.floor(Math.random() * 700) + 600;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        
+        // generate response text
+        let aiResponseText;
+        // if userMessage is "clear" it already cleared before calling respond, but double-check
+        if (userMessage.trim().toLowerCase() === 'clear') {
+            // should never come here because we treat clear separately, but just in case
+            removeTypingIndicator();
+            isAIPending = false;
+            userInputField.disabled = false;
+            sendBtn.disabled = false;
+            userInputField.focus();
+            return;
+        }
+        
+        aiResponseText = generateHackResponse(userMessage);
+        
+        // remove typing indicator and add actual AI message
+        removeTypingIndicator();
+        addMessage('ai', aiResponseText, false);
+        
+        isAIPending = false;
+        userInputField.disabled = false;
+        sendBtn.disabled = false;
+        userInputField.focus();
+    }
+    
+    // handle user message submission
+    async function processUserInput() {
+        if (isAIPending) {
+            // prevent spam
+            const tempWarn = document.createElement('div');
+            tempWarn.classList.add('message', 'ai');
+            const warnBubble = document.createElement('div');
+            warnBubble.classList.add('msg-bubble');
+            warnBubble.style.fontSize = '0.7rem';
+            warnBubble.style.opacity = '0.7';
+            warnBubble.innerText = '[!] AI core is busy processing previous hack. Wait for completion.';
+            tempWarn.appendChild(warnBubble);
+            chatContainer.appendChild(tempWarn);
+            scrollToBottom();
+            setTimeout(() => { if(tempWarn.parentNode) tempWarn.remove(); }, 1500);
+            return;
+        }
+        
+        let rawInput = userInputField.value.trim();
+        if (rawInput === "") return;
+        
+        // add to command history (store)
+        if (rawInput.length > 0) {
+            commandHistory.push(rawInput);
+            historyIndex = commandHistory.length;
+        }
+        
+        // Add user message to chat
+        addMessage('user', rawInput, true);
+        userInputField.value = "";
+        
+        // handle "clear" command before AI processing (system level)
+        if (rawInput.toLowerCase() === 'clear') {
+            handleSpecialSystemCommands(rawInput);
+            userInputField.focus();
+            return;
+        }
+        
+        // For all other commands / free talk, get AI response
+        await respondWithAI(rawInput);
+    }
+    
+    // command history with arrow keys (up/down)
+    function handleHistoryNavigation(e) {
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (commandHistory.length === 0) return;
+            if (historyIndex > 0) {
+                historyIndex--;
+                userInputField.value = commandHistory[historyIndex];
+            } else if (historyIndex === 0) {
+                // stay at first
+                userInputField.value = commandHistory[0];
+            }
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (commandHistory.length === 0) return;
+            if (historyIndex < commandHistory.length - 1) {
+                historyIndex++;
+                userInputField.value = commandHistory[historyIndex];
+            } else if (historyIndex === commandHistory.length - 1) {
+                historyIndex = commandHistory.length;
+                userInputField.value = "";
+            }
+        }
+    }
+    
+    // initial populate messages
+    function initMessages() {
+        welcomeMsg.forEach(msg => {
+            addMessage(msg.sender, msg.text, false);
+        });
+    }
+    
+    // event binding
+    sendBtn.addEventListener('click', processUserInput);
+    userInputField.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !isAIPending) {
+            e.preventDefault();
+            processUserInput();
+        }
+    });
+    userInputField.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            handleHistoryNavigation(e);
+        }
+    });
+    
+    // start
+    initMessages();
+    userInputField.focus();
+    
+    // small glitch effect on console (add random flicker for header)
+    setInterval(() => {
+        const header = document.querySelector('.ai-header');
+        if (header && Math.random() > 0.95) {
+            header.style.textShadow = '0 0 2px #0f0';
+            setTimeout(() => { header.style.textShadow = ''; }, 100);
+        }
+    }, 3000);
+</script>
+</body>
+</html>
+```
